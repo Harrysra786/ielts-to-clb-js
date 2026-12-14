@@ -1,0 +1,45 @@
+{
+  "name": "ielts-to-clb-js",
+  "version": "1.0.0",
+  "description": "Zero-dependency IRCC IELTS General Training to CLB converter and Canada Express Entry CRS calculator (ESM + CommonJS).",
+  "type": "module",
+  "main": "./src/index.cjs",
+  "module": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs",
+      "require": "./src/index.cjs"
+    }
+  },
+  "files": [
+    "src/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "keywords": [
+    "ielts",
+    "clb",
+    "ircc",
+    "canada-pr",
+    "express-entry",
+    "crs",
+    "crs-calculator",
+    "ielts-general-training",
+    "immigration"
+  ],
+  "author": "Hardev Singh (IELTS Hub)",
+  "license": "MIT",
+  "homepage": "https://harrysra786.github.io/ielts-to-clb-js/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Harrysra786/ielts-to-clb-js.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

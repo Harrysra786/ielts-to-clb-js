@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IELTS General Training to CLB &amp; Express Entry CRS Calculator — ielts-to-clb-js</title>
+    <meta
+      name="description"
+      content="Free, open-source IRCC IELTS General Training to CLB converter and Canada Express Entry CRS score calculator with next-band What-If analysis."
+    />
+    <style>
+      :root {
+        --bg: #f6f3ea;
+        --surface: #ffffff;
+        --surface-warm: #efe9da;
+        --ink: #1b241f;
+        --muted: #526058;
+        --crimson: #b4232a;
+        --crimson-soft: #fdeeee;
+        --forest: #175c43;
+        --forest-soft: #e6f5ee;
+        --border: #dcd4c2;
+        --gold: #a16207;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      header {
+        background: #14201a;
+        color: #f6f3ea;
+        padding: 36px 20px 32px;
+        border-bottom: 4px solid var(--crimson);
+      }
+      .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+      .kicker {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #e6b85c;
+        font-weight: 700;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(26px, 4vw, 38px);
+        margin: 8px 0 10px;
+        line-height: 1.18;
+      }
+      .lead { color: #d4ddd7; max-width: 720px; margin: 0; font-size: 15px; }
+      .lead a { color: #f7d98c; }
+      main { padding: 28px 0 60px; }
+      .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: start; }
+      @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(20, 32, 26, 0.04);
+      }
+      .card + .card { margin-top: 18px; }
+      h2 {
+        font-family: Georgia, serif;
+        font-size: 20px;
+        margin: 0 0 14px;
+        color: var(--ink);
+      }
+      .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      @media (max-width: 520px) { .skills-grid { grid-template-columns: 1fr; } }
+      .skill-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .skill-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+      .skill-name { font-weight: 700; font-size: 14px; }
+      .clb-pill {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--surface-warm);
+        color: var(--ink);
+      }
+      .clb-pill.good { background: var(--forest-soft); color: var(--forest); }
+      .clb-pill.warn { background: var(--crimson-soft); color: var(--crimson); }
+      select, input[type="number"] {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid #c7bea9;
+        border-radius: 8px;
+        font-size: 15px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+      @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+      label.field { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+      label.field span { display: block; margin-bottom: 5px; }
+      .checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 14px; }
+      .checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+      .score-hero {
+        background: #14201a;
+        color: #f6f3ea;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+      }
+      .score-num {
+        font-family: Georgia, serif;
+        font-size: 56px;
+        font-weight: 700;
+        line-height: 1.05;
+        color: #f7d98c;
+      }
+      .score-sub { font-size: 13px; color: #c7d4cc; margin-top: 4px; }
+      .breakdown {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-top: 16px;
+        text-align: left;
+      }
+      .bk-item {
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 8px;
+        padding: 8px 11px;
+        font-size: 13px;
+      }
+      .bk-item strong { display: block; font-size: 18px; color: #fff; }
+      .whatif-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      .whatif-row.hot { border-color: var(--crimson); background: var(--crimson-soft); }
+      .gain-badge {
+        font-weight: 700;
+        color: var(--forest);
+        background: var(--forest-soft);
+        padding: 3px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .whatif-row.hot .gain-badge { background: var(--crimson); color: #fff; }
+      .prog-list { list-style: none; padding: 0; margin: 0; }
+      .prog-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+      .prog-list li:last-child { border-bottom: 0; }
+      .tag-ok { color: var(--forest); font-weight: 700; }
+      .tag-no { color: var(--crimson); font-weight: 700; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+      th { background: var(--surface-warm); font-weight: 700; }
+      tr.hl { background: #fdf6e3; font-weight: 700; }
+      .resources {
+        margin-top: 22px;
+        background: var(--surface-warm);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 22px;
+      }
+      .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+      @media (max-width: 760px) { .res-grid { grid-template-columns: 1fr; } }
+      .res-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .res-card h3 { margin: 0 0 6px; font-size: 15px; font-family: Georgia, serif; }
+      .res-card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+      .res-price { font-size: 13px; font-weight: 700; color: var(--ink); }
+      .res-card a { color: var(--crimson); font-weight: 700; text-decoration: none; font-size: 13px; }
+      .res-card a:hover { text-decoration: underline; }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 22px 20px;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+      footer a { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="kicker">Open-Source MIT Library · IRCC Rules Verified 3 Nov 2026</div>
+        <h1>IELTS General Training → CLB &amp; Express Entry CRS Calculator</h1>
+        <p class="lead">
+          Live interactive demo powered by
+          <a href="https://github.com/Harrysra786/ielts-to-clb-js"><code>ielts-to-clb-js</code></a>
+          (zero dependencies). For full Canada PR study guides, CLB 9 charts, and free IELTS Writing diagnostics, visit
+          <a href="https://www.ielts-hub.com/tools/ielts-to-clb">ielts-hub.com/tools/ielts-to-clb</a>.
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="grid">
+        <div>
+          <section class="card">
+            <h2>1. Your IELTS General Training Bands</h2>
+            <div class="skills-grid" id="skills-grid"></div>
+          </section>
+
+          <section class="card">
+            <h2>2. Express Entry Profile</h2>
+            <div class="form-grid">
+              <label class="field">
+                <span>Age</span>
+                <input type="number" id="age" min="17" max="45" value="29" />
+              </label>
+              <label class="field">
+                <span>Education</span>
+                <select id="education"></select>
+              </label>
+              <label class="field">
+                <span>Canadian Work Experience (Years)</span>
+                <select id="cdnWork">
+                  <option value="0" selected>None (0 years)</option>
+                  <option value="1">1 year</option>
+                  <option value="2">2 years</option>
+                  <option value="3">3 years</option>
+                  <option value="4">4 years</option>
+                  <option value="5">5+ years</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Foreign Skilled Work (Years)</span>
+                <select id="foreignWork">
+                  <option value="0">None</option>
+                  <option value="1">1–2 years</option>
+                  <option value="3" selected>3+ years</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Canadian Study Credential</span>
+                <select id="study">
+                  <option value="0" selected>None</option>
+                  <option value="1">1–2 year credential (+15)</option>
+                  <option value="3">3+ year / Master's / PhD (+30)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>French Second Language</span>
+                <select id="french">
+                  <option value="0" selected>None / Below NCLC 7</option>
+                  <option value="7">NCLC 7+ in all 4 skills (+50 w/ Eng CLB 5+)</option>
+                </select>
+              </label>
+            </div>
+            <div class="checks">
+              <label><input type="checkbox" id="spouse" /> Applying with spouse</label>
+              <label><input type="checkbox" id="sibling" /> Sibling in Canada (+15)</label>
+              <label><input type="checkbox" id="pnp" /> Provincial Nomination (+600)</label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Official IRCC IELTS GT → CLB Reference Table</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>CLB</th>
+                  <th>Listening</th>
+                  <th>Reading</th>
+                  <th>Writing</th>
+                  <th>Speaking</th>
+                </tr>
+              </thead>
+              <tbody id="clb-table-body"></tbody>
+            </table>
+          </section>
+        </div>
+
+        <div>
+          <section class="score-hero">
+            <div class="kicker">Estimated Express Entry CRS</div>
+            <div class="score-num" id="crs-total">—</div>
+            <div class="score-sub" id="crs-min-clb">Lowest skill: —</div>
+            <div class="breakdown">
+              <div class="bk-item">Core / Human Capital<strong id="bk-core">0</strong></div>
+              <div class="bk-item">Skill Transferability<strong id="bk-trans">0</strong></div>
+              <div class="bk-item">Spouse Factors<strong id="bk-spouse">0</strong></div>
+              <div class="bk-item">Additional Points<strong id="bk-add">0</strong></div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top: 18px">
+            <h2>Next-Band "What-If" CRS Gain</h2>
+            <p style="font-size: 13px; color: var(--muted); margin-top: 0">
+              See which single IELTS skill unlocks the largest CRS jump (including the CLB 9 Skill Transferability bonus).
+            </p>
+            <div id="whatif-list"></div>
+          </section>
+
+          <section class="card">
+            <h2>Federal Program Language Eligibility</h2>
+            <ul class="prog-list" id="prog-list"></ul>
+          </section>
+        </div>
+      </div>
+
+      <section class="resources">
+        <div class="kicker" style="color: var(--crimson)">IELTS Hub General Training Study Guides (List Price)</div>
+        <h2 style="margin-top: 4px">Stuck at 6.5 in IELTS Writing (Missing CLB 9)?</h2>
+        <p style="font-size: 14px; color: var(--muted); margin-top: 0">
+          Raising IELTS Writing from 6.5 (CLB 8) to 7.0 (CLB 9) often unlocks <strong>+32 to +58 CRS points</strong> in a single sitting.
+          Explore our free <a href="https://www.ielts-hub.com/tools/ielts-to-clb">IELTS → CLB tool</a>,
+          <a href="https://www.ielts-hub.com/tools/writing-6-5-diagnostic">Band 6.5 Writing Diagnostic</a>, or self-study books with free web-reader previews:
+        </p>
+        <div class="res-grid">
+          <div class="res-card">
+            <h3>Break the Band 6.5 Ceiling</h3>
+            <p>Side-by-side real student rewrites targeting the exact Task Response &amp; Grammar traps behind Band 6.5.</p>
+            <div class="res-price">$13.99 USD · ~$18.99 CAD</div>
+            <a href="https://www.ielts-hub.com/books/band-6-5-to-7-5">Read free chapters →</a>
+          </div>
+          <div class="res-card">
+            <h3>100 Band 9 Letters</h3>
+            <p>100 General Training Task 1 letters across formal, semi-formal, and informal registers — 15 free online.</p>
+            <div class="res-price">$16.99 USD · ~$22.99 CAD</div>
+            <a href="https://www.ielts-hub.com/books/band-9-letters">Read 15 free letters →</a>
+          </div>
+          <div class="res-card">
+            <h3>Master IELTS Letters</h3>
+            <p>Step-by-step General Training letter frameworks, register rules, and reusable functional lines.</p>
+            <div class="res-price">$9.99 USD · ~$13.99 CAD</div>
+            <a href="https://www.ielts-hub.com/books/master-ielts-letters">View guide →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Maintained by <a href="https://www.ielts-hub.com">IELTS Hub</a> · Source on
+        <a href="https://github.com/Harrysra786/ielts-to-clb-js">GitHub (MIT)</a> ·
+        Verify official draws at <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html">IRCC</a>.
+      </div>
+    </footer>
+
+    <script type="module">
+      import {
+        SKILLS,
+        EDUCATION_LEVELS,
+        CLB_TABLE,
+        calculateCrsFromIelts
+      } from './ielts-to-clb.mjs';
+
+      const BANDS = [9.0, 8.5, 8.0, 7.5, 7.0, 6.5, 6.0, 5.5, 5.0, 4.5, 4.0, 3.5];
+      const LABELS = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };
+      const state = { listening: 8.0, reading: 7.0, writing: 6.5, speaking: 7.0 };
+
+      // Build skill selectors
+      const skillsGrid = document.getElementById('skills-grid');
+      for (const s of SKILLS) {
+        const box = document.createElement('div');
+        box.className = 'skill-box';
+        box.innerHTML = `
+          <div class="skill-top">
+            <span class="skill-name">${LABELS[s]}</span>
+            <span class="clb-pill" id="clb-${s}">CLB —</span>
+          </div>
+          <select id="band-${s}">
+            ${BANDS.map((b) => `<option value="${b}" ${b === state[s] ? 'selected' : ''}>Band ${b.toFixed(1)}</option>`).join('')}
+          </select>
+        `;
+        skillsGrid.appendChild(box);
+        box.querySelector('select').addEventListener('change', (e) => {
+          state[s] = Number(e.target.value);
+          render();
+        });
+      }
+
+      // Build education options
+      const eduSel = document.getElementById('education');
+      for (const e of EDUCATION_LEVELS) {
+        const opt = document.createElement('option');
+        opt.value = e.value;
+        opt.textContent = e.label;
+        if (e.value === 'bachelor') opt.selected = true;
+        eduSel.appendChild(opt);
+      }
+
+      // Build static IRCC table
+      const tbody = document.getElementById('clb-table-body');
+      for (const row of CLB_TABLE) {
+        const tr = document.createElement('tr');
+        if (row.clb === 9) tr.className = 'hl';
+        tr.innerHTML = `
+          <td>CLB ${row.clb}${row.clb === 9 ? ' ★' : ''}</td>
+          <td>${row.bands.listening.toFixed(1)}</td>
+          <td>${row.bands.reading.toFixed(1)}</td>
+          <td>${row.bands.writing.toFixed(1)}</td>
+          <td>${row.bands.speaking.toFixed(1)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      for (const id of ['age', 'education', 'cdnWork', 'foreignWork', 'study', 'french', 'spouse', 'sibling', 'pnp']) {
+        document.getElementById(id).addEventListener('change', render);
+        document.getElementById(id).addEventListener('input', render);
+      }
+
+      function render() {
+        const fr = Number(document.getElementById('french').value);
+        const profile = {
+          spouse: document.getElementById('spouse').checked,
+          age: Math.min(45, Math.max(17, Number(document.getElementById('age').value) || 29)),
+          education: document.getElementById('education').value,
+          canadianWorkYears: Number(document.getElementById('cdnWork').value),
+          foreignWorkYears: Number(document.getElementById('foreignWork').value),
+          canadianStudyYears: Number(document.getElementById('study').value),
+          sibling: document.getElementById('sibling').checked,
+          provincialNomination: document.getElementById('pnp').checked,
+          secondLanguage: fr ? { listening: fr, reading: fr, writing: fr, speaking: fr } : null,
+          ieltsBands: { ...state }
+        };
+
+        const out = calculateCrsFromIelts(profile);
+
+        for (const s of SKILLS) {
+          const pill = document.getElementById(`clb-${s}`);
+          const c = out.clb[s];
+          pill.textContent = c ? `CLB ${c}` : 'Below CLB 4';
+          pill.className = 'clb-pill ' + (c >= 9 ? 'good' : c < 7 ? 'warn' : '');
+        }
+
+        document.getElementById('crs-total').textContent = out.crs.total;
+        document.getElementById('crs-min-clb').textContent =
+          `Lowest skill: CLB ${out.minClb} · ${out.minClb >= 9 ? 'CLB 9+ Skill Transferability unlocked!' : 'Reach CLB 9 in all 4 skills to unlock full transferability.'}`;
+        document.getElementById('bk-core').textContent = out.crs.core;
+        document.getElementById('bk-trans').textContent = out.crs.transferability;
+        document.getElementById('bk-spouse').textContent = out.crs.spouse;
+        document.getElementById('bk-add').textContent = out.crs.additional;
+
+        const maxGain = Math.max(...out.whatIf.map((w) => w.totalGain));
+        const wi = document.getElementById('whatif-list');
+        wi.innerHTML = out.whatIf
+          .map((w) => {
+            if (!w.to) {
+              return `<div class="whatif-row"><span><strong>${LABELS[w.skill]}</strong>: already CLB 10 (max)</span><span class="gain-badge">Max</span></div>`;
+            }
+            const hot = w.totalGain > 0 && w.totalGain === maxGain && w.totalGain >= 20;
+            const detail = w.transferabilityGain > 0 ? ` (+${w.directGain} lang, +${w.transferabilityGain} transferability)` : '';
+            return `<div class="whatif-row ${hot ? 'hot' : ''}">
+              <span><strong>${LABELS[w.skill]}</strong> ${w.from.toFixed(1)} → ${w.to.toFixed(1)} (CLB ${w.targetClb})${detail}</span>
+              <span class="gain-badge">+${w.totalGain} CRS</span>
+            </div>`;
+          })
+          .join('');
+
+        const pl = document.getElementById('prog-list');
+        pl.innerHTML = out.eligibility
+          .map(
+            (p) => `<li>
+              <span><strong>${p.name}</strong><br /><small style="color:var(--muted)">${p.note}</small></span>
+              <span class="${p.eligible ? 'tag-ok' : 'tag-no'}">${p.eligible ? '✓ Eligible' : '✗ Below min'}</span>
+            </li>`
+          )
+          .join('');
+      }
+
+      render();
+    </script>
+  </body>
+</html>
